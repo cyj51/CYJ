@@ -11,64 +11,168 @@
             box-sizing: border-box;
         }
         body {
+            width: 100vw;
             height: 100vh;
-            background: linear-gradient(#0f2040, #1b3b6f);
+            overflow: hidden;
+            background: #0b132b;
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: "Microsoft Yahei", sans-serif;
-            overflow: hidden;
         }
-        .merry-box {
-            text-align: center;
-            color: #fff;
+        /* 礼盒容器 */
+        .gift-box-wrap {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
         }
-        h1 {
-            font-size: clamp(2.5rem, 8vw, 5rem);
-            color: #ff4444;
-            text-shadow: 0 0 12px #ff8888;
+        .gift-box {
+            width: 220px;
+            height: 160px;
+            background: #c82233;
+            border-radius: 0 0 12px 12px;
+            position: relative;
+            z-index: 2;
         }
-        p {
-            margin-top: 16px;
-            font-size: clamp(1rem, 3vw, 1.6rem);
-            color: #99ffbb;
-        }
-        .snow {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-        .snowflake {
+        .gift-lid {
+            width: 240px;
+            height: 55px;
+            background: #e63946;
+            border-radius: 8px;
             position: absolute;
+            top: -50px;
+            left: -10px;
+            transform-origin: center bottom;
+            transition: transform 0.8s ease-in-out;
+            z-index: 3;
+        }
+        .gift-box::before, .gift-lid::before {
+            content: "";
+            position: absolute;
+            background: #ffd700;
+        }
+        .gift-box::before {
+            width: 30px;
+            height: 100%;
+            left: 95px;
+        }
+        .gift-lid::before {
+            width: 30px;
+            height: 100%;
+            left: 105px;
+        }
+        .bow {
+            width: 70px;
+            height: 40px;
+            background: #ffd700;
+            border-radius: 50%;
+            position: absolute;
+            top: -70px;
+            left: 75px;
+            z-index: 4;
+        }
+        /* 礼盒打开动画 */
+        .open .gift-lid {
+            transform: rotateX(-110deg);
+        }
+        .tip-text {
+            color: #fff;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 18px;
+            text-shadow: 0 0 8px #fff5;
+        }
+        /* 贺卡内容，默认隐藏 */
+        .card-content {
+            display: none;
+            position: absolute;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            z-index: 10;
+            animation: fadeIn 1.2s ease forwards;
+        }
+        @keyframes fadeIn {
+            from {opacity:0; transform: scale(0.7);}
+            to {opacity:1; transform: scale(1);}
+        }
+        .card-title {
+            font-size: 48px;
+            color: #ffd700;
+            text-shadow: 0 0 15px #ff7b00, 0 0 30px #ff3b3b;
+            margin-bottom: 16px;
+        }
+        .card-sub {
+            font-size: 20px;
+            color: #fff;
+            letter-spacing: 4px;
+            text-shadow: 0 0 6px #ffffff66;
+        }
+        .music-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            background: #ffffff22;
             color: white;
+            font-size: 14px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+        /* 雪花 */
+        .snowflake {
+            position: fixed;
+            color: #fff;
+            font-size: 1em;
+            opacity: 0.8;
+            pointer-events: none;
             animation: fall linear infinite;
         }
         @keyframes fall {
-            0% { transform: translateY(-20px); opacity: 1; }
-            100% { transform: translateY(105vh); opacity: 0.2; }
+            0% { transform: translateY(-10px) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+        /* 星光 */
+        .star {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 1.5s infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes twinkle {
+            0% {opacity: 0.2; box-shadow: 0 0 2px #fff;}
+            100% {opacity: 1; box-shadow: 0 0 8px #ffdd77;}
         }
     </style>
 </head>
 <body>
-    <div class="merry-box">
-        <h1>🎄 圣诞快乐 🎄</h1>
-        <p>Merry Christmas ✨</p >
+    <div class="gift-box-wrap" id="giftWrap">
+        <div class="gift-lid"></div>
+        <div class="gift-box"></div>
+        <div class="bow"></div>
+        <div class="tip-text">点击礼盒拆开礼物✨</div>
     </div>
-    <div class="snow" id="snow"></div>
+
+    <div class="card-content" id="card">
+        <div class="card-title">圣诞快乐</div>
+        <div class="card-sub">愿平安喜乐，万事顺意</div>
+    </div>
+
+    <button class="music-btn" id="musicBtn">🔊 播放音乐</button>
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
+    
+
     <script>
-        const snowWrap = document.getElementById('snow');
-        for(let i = 0; i < 80; i++){
-            let flake = document.createElement('div');
-            flake.className = 'snowflake';
-            flake.innerText = '❄';
-            flake.style.left = Math.random() * 100 + '%';
-            flake.style.fontSize = Math.random() * 18 + 8 + 'px';
-            flake.style.animationDuration = (Math.random() * 5 + 4) + 's';
-            snowWrap.appendChild(flake);
-        }
-    </script>
-</body>
-</html>
+        // 雪花生成
+        function createSnow() {
+            const snow = document.createElement("div");
+            snow.classList.add("snowflake");
+            snow.innerText = "❄";
+            snow.style.left = Math.random() * 100 + "vw";
+            snow.st
